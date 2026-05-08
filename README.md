@@ -197,7 +197,7 @@ Pérez Martínez F, Castañeda Sastre E. (2025). *lorgen-variant-calling-pipelin
 📧 erikatatianacs@gmail.com  
 🐙 [ErikaBioInfo](https://github.com/ErikaBioInfo)
 
-**Felipe Pérez Martínez**  
+**Felipe Perez Martinez**  
 📧 fpmartinez10@gmail.com  
 🐙 [fpmartinez10](https://github.com/fpmartinez10)
 
