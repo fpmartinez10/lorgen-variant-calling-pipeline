@@ -180,7 +180,7 @@ This repository contains **pipeline code only**. No sequencing data, reference g
 If you use this pipeline, please cite:
 
 **This pipeline:**  
-Pérez Martínez F, Castañeda Sastre E. (2025). *lorgen-variant-calling-pipeline* (v1.0.0). GitHub. https://github.com/fpmartinez10/lorgen-variant-calling-pipeline
+Perez Martinez F, Castañeda Sastre E. (2025). *lorgen-variant-calling-pipeline* (v1.0.0). GitHub. https://github.com/fpmartinez10/lorgen-variant-calling-pipeline
 
 **Underlying tools:**  
 - Li H, Durbin R. (2009). Fast and accurate short read alignment with Burrows-Wheeler Aligner. *Bioinformatics*, 25(14):1754–1760. [BWA]
