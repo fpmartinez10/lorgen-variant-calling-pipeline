@@ -6,7 +6,8 @@ include { ALIGN_READS     } from '../modules/local/align_reads'
 include { SORT_BAM        } from '../modules/local/sort_bam'
 include { MARK_DUPLICATES } from '../modules/local/mark_duplicates'
 include { INDEX_BAM       } from '../modules/local/index_bam'
-include { FASTQC          } from '../modules/local/fastqc'
+include { FASTQC as FASTQC_ALIGNED } from '../modules/local/fastqc'
+include { FASTQC as FASTQC_DEDUP   } from '../modules/local/fastqc'
 include { MULTIQC         } from '../modules/local/multiqc'
 include { CALL_VARIANTS   } from '../modules/local/call_variants'
 include { FILTER_VCF_AF   } from '../modules/local/filter_vcf_af'
@@ -36,13 +37,13 @@ workflow VARIANT_CALLING {
     aligned_inputs = merged_reads.combine(genome_index)
     aligned_bams   = ALIGN_READS(aligned_inputs)
 
-    FASTQC(aligned_bams.map { sid, bam -> tuple("${sid}_aligned", bam) })
+    FASTQC_ALIGNED(aligned_bams.map { sid, bam -> tuple("${sid}_aligned", bam) })
 
     sorted_bams  = SORT_BAM(aligned_bams)
     dedup_bams   = MARK_DUPLICATES(sorted_bams)
-    indexed_bams = INDEX_BAM(dedup_bams.map { sid, bam, _ -> tuple(sid, bam) })
+    indexed_bams = INDEX_BAM(dedup_bams.map { sid, bam, _metrics -> tuple(sid, bam) })
 
-    FASTQC(dedup_bams.map { sid, bam, _ -> tuple("${sid}_dedup", bam) })
+    FASTQC_DEDUP(dedup_bams.map { sid, bam, _metrics -> tuple("${sid}_dedup", bam) })
 
     variants = indexed_bams
         .combine(Channel.value(genome))
@@ -53,7 +54,7 @@ workflow VARIANT_CALLING {
         tuple(sid, vcf, file(params.exome_vcf), file(params.exome_index), file(params.exome_bed))
     } | FILTER_VCF_AF
 
-    fastqc_files = FASTQC.out
+    fastqc_files = FASTQC_ALIGNED.out.mix(FASTQC_DEDUP.out)
         .map { sid, zip, html -> [zip, html] }
         .flatten()
         .collect()

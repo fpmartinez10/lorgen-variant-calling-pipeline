@@ -1,0 +1,32 @@
+# Nextflow launcher pod. It unpacks the pipeline from the "lorgen-src"
+# ConfigMap (created by run-kind.sh from the working tree), downloads the
+# public test data onto the shared volume, then runs the pipeline. Nextflow
+# starts one pod per task.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lorgen-launcher
+spec:
+  serviceAccountName: nextflow
+  restartPolicy: Never
+  containers:
+    - name: nextflow
+      image: nextflow/nextflow:25.04.7
+      workingDir: /workspace
+      command: ["bash", "-euxo", "pipefail", "-c"]
+      args:
+        - |
+          mkdir -p /workspace/pipeline
+          tar xzf /src/src.tgz -C /workspace/pipeline
+          bash /workspace/pipeline/bin/fetch_test_data.sh /workspace/data
+          nextflow run /workspace/pipeline -profile k8s,k8s_test -ansi-log false
+      volumeMounts:
+        - { name: work, mountPath: /workspace }
+        - { name: src, mountPath: /src }
+  volumes:
+    - name: work
+      persistentVolumeClaim:
+        claimName: lorgen-work
+    - name: src
+      configMap:
+        name: lorgen-src

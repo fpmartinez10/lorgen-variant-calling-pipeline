@@ -134,6 +134,21 @@ nextflow run fpmartinez10/lorgen-variant-calling-pipeline -profile docker ...
 
 ---
 
+## Run on Kubernetes
+
+The `k8s` profile runs each task as a pod through Nextflow's Kubernetes executor. A launcher pod and all task pods share one PersistentVolumeClaim mounted at `/workspace`. The manifests are in `k8s/`.
+
+```bash
+# needs docker, kind and kubectl on an amd64 machine
+bash k8s/run-kind.sh
+```
+
+The script creates a [kind](https://kind.sigs.k8s.io/) cluster, ships the working tree into it, downloads a small public test data set (`bin/fetch_test_data.sh`) and runs the pipeline with `-profile k8s,k8s_test`. GitHub Actions runs the same script on every pull request (`.github/workflows/k8s.yml`).
+
+To use your own cluster, set `k8s.storageClaimName` and `k8s.serviceAccount` in `conf/k8s.config`, then run with `-profile k8s` and your own parameters.
+
+Note: the container images are amd64 only, so this does not run on an Apple Silicon kind node.
+
 ## Outputs
 
 All outputs are written to `--results_dir` (default: `./results`):

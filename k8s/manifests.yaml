@@ -1,0 +1,41 @@
+# Resources for running lorgen on Kubernetes (tested on kind).
+# run-kind.sh applies this file, then creates the launcher pod.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lorgen-work
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nextflow
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: nextflow
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, pods/status]
+    verbs: [create, get, list, watch, delete]
+  - apiGroups: [""]
+    resources: [persistentvolumeclaims]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: nextflow
+subjects:
+  - kind: ServiceAccount
+    name: nextflow
+roleRef:
+  kind: Role
+  name: nextflow
+  apiGroup: rbac.authorization.k8s.io
