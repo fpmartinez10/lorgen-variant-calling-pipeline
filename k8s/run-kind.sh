@@ -24,7 +24,7 @@ kubectl create configmap lorgen-src --from-file=src.tgz="$tmp/src.tgz"
 kubectl apply -f k8s/manifests.yaml
 kubectl apply -f k8s/launcher.yaml
 
-kubectl wait --for=condition=Ready pod/lorgen-launcher --timeout=300s || true
+kubectl wait --for=condition=Initialized pod/lorgen-launcher --timeout=300s || true
 kubectl logs -f pod/lorgen-launcher || true
 
 # Wait for the launcher to finish and use its exit code.
