@@ -24,19 +24,22 @@ kubectl create configmap lorgen-src --from-file=src.tgz="$tmp/src.tgz"
 kubectl apply -f k8s/manifests.yaml
 kubectl apply -f k8s/launcher.yaml
 
-kubectl wait --for=condition=Initialized pod/lorgen-launcher --timeout=300s || true
-kubectl logs -f pod/lorgen-launcher || true
-
-# Wait for the launcher to finish and use its exit code.
-for _ in $(seq 1 60); do
+# Wait for the launcher to finish (up to 30 minutes), then show its logs.
+phase=Pending
+for _ in $(seq 1 360); do
   phase="$(kubectl get pod lorgen-launcher -o jsonpath='{.status.phase}')"
-  [ "$phase" = "Succeeded" ] || [ "$phase" = "Failed" ] && break
+  if [ "$phase" = "Succeeded" ] || [ "$phase" = "Failed" ]; then break; fi
   sleep 5
 done
+
+echo "=== prepare (init container) ==="
+kubectl logs pod/lorgen-launcher -c prepare || true
+echo "=== nextflow launcher ==="
+kubectl logs pod/lorgen-launcher -c nextflow || true
 echo "Launcher phase: $phase"
 
 if [ "$phase" = "Succeeded" ]; then
-  echo "Task pods Nextflow created (kept for the log above, now finished):"
+  echo "Pods in the namespace (Nextflow created one per task):"
   kubectl get pods
 fi
 [ "$phase" = "Succeeded" ]
