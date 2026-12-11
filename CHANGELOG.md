@@ -12,6 +12,7 @@
 - The workflow now parses on current Nextflow (reserved `_` identifier).
 - `FASTQC` is called twice through aliases, as DSL2 requires.
 - The `test` profile now runs on the downloaded test data.
+- `BWA_INDEX` no longer assumes the reference is named `genome.fa`.
 
 ## 1.0.0
 
