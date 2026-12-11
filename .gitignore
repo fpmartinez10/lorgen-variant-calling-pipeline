@@ -43,3 +43,5 @@ results/
 *.vcf
 *.vcf.gz
 *.bcf
+test-data/
+results/

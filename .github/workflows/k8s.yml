@@ -1,0 +1,31 @@
+name: kubernetes
+
+# Runs the pipeline on a throwaway kind cluster with the public test data.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: lorgen
+
+      - name: Run lorgen on the cluster
+        run: bash k8s/run-kind.sh
+
+      - name: Show cluster state on failure
+        if: failure()
+        run: |
+          kubectl get pods -o wide || true
+          kubectl describe pods || true
+          kubectl logs lorgen-launcher || true

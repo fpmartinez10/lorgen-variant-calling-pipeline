@@ -5,7 +5,7 @@ process BWA_INDEX {
     path genome
 
     output:
-    path "genome.fa.*"
+    path "${genome}.*"
 
     script:
     """
